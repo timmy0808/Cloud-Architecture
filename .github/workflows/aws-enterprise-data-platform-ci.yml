@@ -1,0 +1,44 @@
+name: AWS Enterprise Data Platform CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "aws-enterprise-data-platform/**"
+      - ".github/workflows/aws-enterprise-data-platform-ci.yml"
+  pull_request:
+    paths:
+      - "aws-enterprise-data-platform/**"
+      - ".github/workflows/aws-enterprise-data-platform-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aws-enterprise-data-platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+        working-directory: aws-enterprise-data-platform/environments/dev
+      - run: terraform validate
+        working-directory: aws-enterprise-data-platform/environments/dev
+      - run: pytest -q
+      - name: Scan Terraform
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: config
+          scan-ref: aws-enterprise-data-platform
+          severity: HIGH,CRITICAL
+          exit-code: "1"

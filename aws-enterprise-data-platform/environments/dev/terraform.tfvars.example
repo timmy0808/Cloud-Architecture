@@ -1,0 +1,7 @@
+aws_region         = "us-west-2"
+project_name       = "enterprise-data-platform"
+environment        = "dev"
+vpc_cidr           = "10.40.0.0/16"
+single_nat_gateway = true
+# alert_email      = "you@example.com"
+db_instance_class  = "db.t4g.micro"
